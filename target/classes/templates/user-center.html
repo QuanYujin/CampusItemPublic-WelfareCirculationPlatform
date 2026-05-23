@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人中心 - 校园闲置物品公益流转平台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif; background-color: #fff5f0; }
+        #titleContainer {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            perspective: 1200px;
+            cursor: default;
+        }
+        #title3d {
+            font-size: 26px;
+            font-weight: 700;
+            color: #fff;
+            transition: transform 0.25s ease-out;
+            user-select: none;
+            margin: 0;
+            text-shadow: 0 1px 0 #ccc, 0 2px 2px rgba(0,0,0,0.2);
+            will-change: transform;
+        }
+        .header {
+            background: linear-gradient(135deg, #ff3c35 0%, #f75f1e 100%);
+            padding: 16px 20px;
+            box-shadow: 0 2px 12px rgba(255,60,53,0.3);
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav {
+            display: flex;
+            gap: 30px;
+        }
+        .nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 16px;
+            padding: 8px 15px;
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+        .nav a:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .login-status {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        .login-status a {
+            color: white;
+            text-decoration: none;
+        }
+        .btn-primary {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 20px;
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+        .btn-primary:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        .user-info {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 15px;
+            cursor: pointer;
+        }
+        .container { max-width: 1400px; margin: 30px auto; padding: 0 20px; }
+        .tabs { display: flex; margin-bottom: 20px; }
+        .tab { padding: 12px 30px; background: white; border: none; cursor: pointer; border-radius: 6px 6px 0 0; margin-right: 5px; font-size: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .tab.active { background: linear-gradient(135deg, #ff3c35 0%, #f75f1e 100%); color: white; }
+        .content { background: white; border-radius: 0 6px 6px 6px; padding: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
+        .item-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        .item-card { background: white; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); overflow: hidden; transition: all 0.4s; border-top: 4px solid #ff3c35; }
+        .item-card:hover { transform: translateY(-8px); box-shadow: 0 12px 35px rgba(0,0,0,0.15); }
+        .item-image { height: 200px; background: linear-gradient(135deg, #fff5f0 0%, #ffe0db 100%); display: flex; align-items: center; justify-content: center; position: relative; }
+        .item-image img { width: 100%; height: 100%; object-fit: contain; }
+        .item-info { padding: 20px; }
+        .item-card h4 { margin-top: 0; font-size: 16px; font-weight: 600; color: #333; margin-bottom: 8px; }
+        .item-desc { font-size: 13px; color: #999; margin-bottom: 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.5; }
+        .item-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .item-category { background: linear-gradient(135deg, #fff5f0 0%, #ffe0db 100%); color: #ff3c35; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 500; }
+        .item-time { font-size: 12px; color: #bbb; }
+        .status { display: inline-block; padding: 4px 12px; border-radius: 15px; font-size: 12px; font-weight: 500; }
+        .status-0 { background: #fff3cd; color: #856404; }
+        .status-1 { background: #d4edda; color: #155724; }
+        .status-2 { background: #f8d7da; color: #721c24; }
+        .btn { padding: 8px 16px; border: none; border-radius: 8px; cursor: pointer; text-decoration: none; font-size: 14px; font-weight: 500; transition: all 0.3s; }
+        .btn-danger { background: #dc3545; color: white; }
+        .btn-danger:hover { opacity: 0.9; }
+        .btn-warning { background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%); color: white; }
+        .btn-warning:hover { opacity: 0.9; }
+        .btn-success { background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white; }
+        .btn-success:hover { opacity: 0.9; }
+        .btn-detail { display: block; text-align: center; padding: 10px; background: linear-gradient(135deg, #ff3c35 0%, #f75f1e 100%); color: white; text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 500; transition: all 0.3s; }
+        .btn-detail:hover { opacity: 0.9; transform: scale(1.02); }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; }
+        .form-group input { padding: 8px; width: 300px; border: 2px solid #ffe0db; border-radius: 8px; font-size: 14px; outline: none; }
+        .form-group input:focus { border-color: #ff3c35; }
+        .btn-primary { background: linear-gradient(135deg, #ff3c35 0%, #f75f1e 100%); color: white; }
+        .donate-form { max-width: 400px; }
+        .donate-form textarea { width: 100%; height: 100px; padding: 10px; border: 2px solid #ffe0db; border-radius: 8px; font-size: 14px; outline: none; }
+        .donate-form textarea:focus { border-color: #ff3c35; }
+        .error { color: red; }
+        .success { color: green; }
+        .apply-table { width: 100%; border-collapse: collapse; }
+        .apply-table th, .apply-table td { padding: 15px; text-align: left; border-bottom: 1px solid #f0f0f0; }
+        .apply-table th { background: linear-gradient(135deg, #fff5f0 0%, #ffe0db 100%); font-weight: 600; color: #333; }
+        .apply-table tr:hover { background: #fafafa; }
+        .apply-table a { color: #ff3c35; text-decoration: none; }
+        .apply-table a:hover { text-decoration: underline; }
+
+        .footer {
+            background: linear-gradient(180deg, #2d3436 0%, #1e272e 100%);
+            padding: 50px 20px;
+            color: rgba(255,255,255,0.7);
+            margin-top: 50px;
+        }
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+        }
+        .footer-brand {
+            flex: 1;
+        }
+        .footer-desc {
+            font-size: 14px;
+            line-height: 1.8;
+        }
+        .footer-links {
+            display: flex;
+            gap: 80px;
+        }
+        .footer-links dl {
+            margin: 0;
+        }
+        .footer-links dt {
+            color: #ff3c35;
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 15px;
+        }
+        .footer-links dd {
+            margin: 0 0 10px 0;
+        }
+        .footer-links dd a {
+            color: rgba(255,255,255,0.6);
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .footer-links dd a:hover {
+            color: #ff3c35;
+        }
+        .footer-bottom {
+            max-width: 1400px;
+            margin: 30px auto 0;
+            padding-top: 25px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+            font-size: 13px;
+            color: rgba(255,255,255,0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div id="titleContainer">
+                <h1 id="title3d">校园闲置物品公益流转平台</h1>
+            </div>
+            <div class="nav">
+                <a href="index.html">首页</a>
+                <a href="publish-item.html">发布物品</a>
+                <a href="user-center.html">个人中心</a>
+                <a href="ai-chat.html">智能助手</a>
+            </div>
+            <div class="login-status" id="loginStatus">
+                <div class="user-info">
+                    <span>欢迎, <span id="username">用户</span></span>
+                    <button class="logout-btn" onclick="logout()">退出登录</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('myItems')">我的发布</button>
+            <button class="tab" onclick="showTab('myApplies')">我的申领</button>
+            <button class="tab" onclick="showTab('myDonates')">我的捐赠</button>
+            <button class="tab" onclick="showTab('profile')">个人信息</button>
+            <button class="tab" onclick="showTab('donate')">公益捐赠</button>
+        </div>
+
+        <div class="content">
+            <div id="myItems" class="tab-content">
+                <!-- 我的发布物品列表 -->
+            </div>
+            <div id="myApplies" class="tab-content" style="display:none;">
+                <!-- 我的申领记录 -->
+            </div>
+            <div id="myDonates" class="tab-content" style="display:none;">
+                <!-- 我的捐赠记录 -->
+            </div>
+            <div id="profile" class="tab-content" style="display:none;">
+                <!-- 个人信息 -->
+            </div>
+            <div id="donate" class="tab-content" style="display:none;">
+                <!-- 公益捐赠表单 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+        const userId = localStorage.getItem('userId') || 1;
+        const username = localStorage.getItem('username') || '用户';
+
+        document.getElementById('username').textContent = username;
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+            event.target.classList.add('active');
+            document.getElementById(tabName).style.display = 'block';
+
+            if (tabName === 'myItems') loadMyItems();
+            else if (tabName === 'myApplies') loadMyApplies();
+            else if (tabName === 'myDonates') loadMyDonates();
+            else if (tabName === 'profile') loadProfile();
+        }
+
+        const IMAGE_MAP = {
+            '高数教材': '/images/物品/书籍.png',
+            '高等数学': '/images/物品/书籍.png',
+            '数学教材': '/images/物品/书籍.png',
+            '书籍': '/images/物品/书籍.png',
+            '教材': '/images/物品/书籍.png',
+            '小米台灯': '/images/物品/小米台灯.png',
+            '台灯': '/images/物品/小米台灯.png',
+            '灯': '/images/物品/小米台灯.png',
+            '电热水壶': '/images/物品/电热水壶.png',
+            '水壶': '/images/物品/电热水壶.png',
+            '热水壶': '/images/物品/电热水壶.png',
+            '笔记本套装': '/images/物品/笔记本.png',
+            '笔记本': '/images/物品/笔记本.png',
+            '文具': '/images/物品/笔记本.png',
+            '羽毛球拍': '/images/物品/羽毛球拍.png',
+            '球拍': '/images/物品/羽毛球拍.png',
+            '运动': '/images/物品/羽毛球拍.png',
+            '球': '/images/物品/羽毛球拍.png'
+        };
+
+        const CATEGORY_IMAGES = {
+            1: '/images/默认图/书籍教材.png',
+            2: '/images/默认图/电子设备.png',
+            3: '/images/默认图/生活物品.png',
+            4: '/images/默认图/服装鞋帽.png',
+            5: '/images/默认图/运动器材.png',
+            6: '/images/默认图/学习用品.png'
+        };
+
+        function getImageForItem(title, categoryId) {
+            for (const [keyword, image] of Object.entries(IMAGE_MAP)) {
+                if (title && title.includes(keyword)) {
+                    return image;
+                }
+            }
+            return CATEGORY_IMAGES[categoryId] || '/images/默认图/生活物品.png';
+        }
+
+        function loadMyItems() {
+            fetch(`/api/user/myItems?userId=${userId}`)
+                .then(res => res.json())
+                .then(response => {
+                    const items = response.data || [];
+                    const container = document.getElementById('myItems');
+                    if (!items || items.length === 0) {
+                        container.innerHTML = '<p style="text-align:center;color:#999;padding:40px;">暂无发布物品</p>';
+                        return;
+                    }
+                    container.innerHTML = `
+                        <div class="item-list">
+                            ${items.map(item => {
+                                const imageSrc = getImageForItem(item.title, item.categoryId);
+                                let statusClass = item.status === 0 ? 'badge-pending' : (item.status === 1 ? 'badge-active' : 'badge-offline');
+                                let statusText = item.status === 0 ? '待审核' : (item.status === 1 ? '在售' : '已下架');
+                                return `
+                                <div class="item-card">
+                                    <div class="item-image">
+                                        <img src="${imageSrc}" alt="${item.title}">
+                                        <span class="item-badge ${statusClass}" style="position:absolute;top:12px;left:12px;padding:4px 12px;border-radius:15px;font-size:12px;font-weight:500;${statusClass === 'badge-pending' ? 'background:#fff3cd;color:#856404;' : statusClass === 'badge-active' ? 'background:#d4edda;color:#155724;' : 'background:#f8d7da;color:#721c24;'}">${statusText}</span>
+                                    </div>
+                                    <div class="item-info">
+                                        <h4 class="item-title">${item.title}</h4>
+                                        <p class="item-desc">${item.content}</p>
+                                        <div class="item-meta">
+                                            <span class="item-category">未分类</span>
+                                            <span class="item-time">${item.createTime || ''}</span>
+                                        </div>
+                                        <a href="item-detail.html?id=${item.id}" class="btn-detail">查看详情</a>
+                                    </div>
+                                </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    `;
+                });
+        }
+
+        function loadMyApplies() {
+            fetch(`/api/user/myApplies?userId=${userId}`)
+                .then(res => res.json())
+                .then(response => {
+                    const applies = response.data || [];
+                    const container = document.getElementById('myApplies');
+                    if (!applies || applies.length === 0) {
+                        container.innerHTML = '<p style="text-align:center;color:#999;padding:40px;">暂无申领记录</p>';
+                        return;
+                    }
+                    const applyStatus = { 0: '待审核', 1: '已通过', 2: '已拒绝', 3: '已领取' };
+                    container.innerHTML = `
+                        <table class="apply-table">
+                            <tr><th>物品名称</th><th>申领时间</th><th>预约时间</th><th>状态</th></tr>
+                            ${applies.map(a => `
+                                <tr>
+                                    <td><a href="item-detail.html?id=${a.itemId}" target="_blank">${a.itemTitle || '未知物品'}</a></td>
+                                    <td>${a.createTime || ''}</td>
+                                    <td>${a.appointTime || '-'}</td>
+                                    <td>
+                                        <span style="display:inline-block;padding:4px 12px;border-radius:15px;font-size:12px;font-weight:500;${a.status === 0 ? 'background:#fff3cd;color:#856404;' : a.status === 1 ? 'background:#d4edda;color:#155724;' : a.status === 2 ? 'background:#f8d7da;color:#721c24;' : 'background:#cce5ff;color:#004085;'}">
+                                            ${applyStatus[a.status] || '未知'}
+                                        </span>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </table>
+                    `;
+                });
+        }
+
+        function loadMyDonates() {
+            fetch(`/api/user/myDonates?userId=${userId}`)
+                .then(res => res.json())
+                .then(response => {
+                    const donates = response.data || [];
+                    const container = document.getElementById('myDonates');
+                    if (!donates || donates.length === 0) {
+                        container.innerHTML = '<p style="text-align:center;color:#999;padding:40px;">暂无捐赠记录</p>';
+                        return;
+                    }
+                    container.innerHTML = `
+                        <div class="item-list">
+                            ${donates.map(d => `
+                                <div class="item-card">
+                                    <div class="item-info" style="padding:20px;">
+                                        <h4 class="item-title">${d.title}</h4>
+                                        <p class="item-desc">${d.content}</p>
+                                        <div class="item-meta">
+                                            <span class="item-category">公益捐赠</span>
+                                            <span class="item-time">${d.createTime || ''}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                });
+        }
+
+        function loadProfile() {
+            fetch(`/api/user/info?userId=${userId}`)
+                .then(res => res.json())
+                .then(user => {
+                    document.getElementById('profile').innerHTML = `
+                        <h3>个人信息</h3>
+                        <div class="form-group">
+                            <label>用户名</label>
+                            <input type="text" id="editUsername" value="${user.username || ''}">
+                        </div>
+                        <div class="form-group">
+                            <label>手机号</label>
+                            <input type="text" id="editPhone" value="${user.phone || ''}">
+                        </div>
+                        <div class="form-group">
+                            <label>新密码</label>
+                            <input type="password" id="editPassword" placeholder="不修改请留空">
+                        </div>
+                        <button class="btn btn-primary" onclick="updateProfile()">保存修改</button>
+                        <div class="error" id="profileError"></div>
+                    `;
+                });
+        }
+
+        // 公益捐赠表单
+        document.getElementById('donate').innerHTML = `
+            <h3>提交公益捐赠</h3>
+            <div class="donate-form">
+                <div class="form-group">
+                    <label>捐赠物品名称</label>
+                    <input type="text" id="donateTitle" placeholder="请输入捐赠物品名称">
+                </div>
+                <div class="form-group">
+                    <label>捐赠说明</label>
+                    <textarea id="donateContent" placeholder="请描述捐赠物品的状况..."></textarea>
+                </div>
+                <button class="btn btn-success" onclick="submitDonate()">提交捐赠</button>
+                <div class="error" id="donateError"></div>
+                <div class="success" id="donateSuccess"></div>
+            </div>
+        `;
+
+        function updateProfile() {
+            const username = document.getElementById('editUsername').value;
+            const phone = document.getElementById('editPhone').value;
+            const password = document.getElementById('editPassword').value;
+
+            fetch('/api/user/updateInfo', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId, username, phone, password })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert('修改成功');
+                } else {
+                    document.getElementById('profileError').textContent = data.message;
+                }
+            });
+        }
+
+        function submitDonate() {
+            const title = document.getElementById('donateTitle').value;
+            const content = document.getElementById('donateContent').value;
+
+            if (!title || !content) {
+                document.getElementById('donateError').textContent = '请填写完整信息';
+                return;
+            }
+
+            fetch('/api/apply/donate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId, title, content })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('donateSuccess').textContent = '捐赠成功！';
+                    document.getElementById('donateError').textContent = '';
+                    document.getElementById('donateTitle').value = '';
+                    document.getElementById('donateContent').value = '';
+                    loadMyDonates();
+                } else {
+                    document.getElementById('donateError').textContent = data.message;
+                    document.getElementById('donateSuccess').textContent = '';
+                }
+            });
+        }
+
+        function logout() {
+            localStorage.removeItem('userId');
+            localStorage.removeItem('username');
+            window.location.href = 'login.html';
+        }
+
+        window.onload = () => {
+            loadMyItems();
+        };
+
+        const titleContainer = document.getElementById('titleContainer');
+        const title3d = document.getElementById('title3d');
+        if (titleContainer && title3d) {
+            document.addEventListener('mousemove', (e) => {
+                const rect = titleContainer.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                let rotateX = (y / rect.height) * -6;
+                let rotateY = (x / rect.width) * 6;
+                rotateX = Math.max(-6, Math.min(6, rotateX));
+                rotateY = Math.max(-6, Math.min(6, rotateY));
+                title3d.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+        }
+    </script>
+
+    <div class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="logo" style="font-size:20px;font-weight:bold;color:#ff3c35;">校园闲置物品公益流转平台</div>
+                <p class="footer-desc">让闲置物品焕发新生，传递爱心与温暖</p>
+            </div>
+            <div class="footer-links">
+                <dl>
+                    <dt>关于平台</dt>
+                    <dd><a href="#">平台介绍</a></dd>
+                    <dd><a href="#">联系我们</a></dd>
+                    <dd><a href="#">问题反馈</a></dd>
+                </dl>
+                <dl>
+                    <dt>交易保障</dt>
+                    <dd><a href="#">退换规则</a></dd>
+                    <dd><a href="#">纠纷处理</a></dd>
+                    <dd><a href="#">公益说明</a></dd>
+                </dl>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            Copyright © 2026 校园闲置物品公益流转平台 版权所有
+        </div>
+    </div>
+</body>
+</html>

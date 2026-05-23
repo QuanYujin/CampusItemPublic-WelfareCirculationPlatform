@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册 - 校园闲置物品公益流转平台</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: linear-gradient(135deg, #ff3c35 0%, #f75f1e 100%); min-height: 100vh; }
+        .register-box { width: 400px; margin: 80px auto; background: white; padding: 40px; border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); }
+        h2 { text-align: center; margin-bottom: 30px; color: #333; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 5px; color: #666; }
+        .form-group input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-size: 16px; }
+        .btn { width: 100%; padding: 12px; background: linear-gradient(135deg, #ff3c35 0%, #f75f1e 100%); color: white; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; }
+        .btn:hover { opacity: 0.9; }
+        .links { text-align: center; margin-top: 20px; }
+        .links a { color: #ff3c35; text-decoration: none; }
+        .error { color: red; text-align: center; margin-bottom: 15px; }
+        .success { color: green; text-align: center; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+    <div class="register-box">
+        <h2>用户注册</h2>
+        <div class="error" id="error"></div>
+        <div class="success" id="success"></div>
+        <div class="form-group">
+            <label for="username">用户名</label>
+            <input type="text" id="username" placeholder="请输入用户名">
+        </div>
+        <div class="form-group">
+            <label for="password">密码</label>
+            <input type="password" id="password" placeholder="请输入密码">
+        </div>
+        <div class="form-group">
+            <label for="confirmPwd">确认密码</label>
+            <input type="password" id="confirmPwd" placeholder="请再次输入密码">
+        </div>
+        <div class="form-group">
+            <label for="phone">手机号（选填）</label>
+            <input type="text" id="phone" placeholder="请输入手机号">
+        </div>
+        <button class="btn" onclick="register()">注册</button>
+        <div class="links">
+            <a href="login.html">已有账号，立即登录</a>
+        </div>
+    </div>
+
+    <script>
+        function register() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const confirmPwd = document.getElementById('confirmPwd').value;
+            const phone = document.getElementById('phone').value;
+
+            document.getElementById('error').textContent = '';
+            document.getElementById('success').textContent = '';
+
+            if (!username || !password) {
+                document.getElementById('error').textContent = '请输入用户名和密码';
+                return;
+            }
+
+            if (password !== confirmPwd) {
+                document.getElementById('error').textContent = '两次输入的密码不一致';
+                return;
+            }
+
+            fetch('/api/user/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password, phone })
+            })
+            .then(res => res.json())
+            .then(response => {
+                if (response.code === 200) {
+                    document.getElementById('success').textContent = '注册成功！即将跳转到登录页...';
+                    setTimeout(() => { window.location.href = 'login.html'; }, 2000);
+                } else {
+                    document.getElementById('error').textContent = response.message || '注册失败';
+                }
+            })
+            .catch(() => {
+                document.getElementById('error').textContent = '网络错误，请稍后重试';
+            });
+        }
+    </script>
+</body>
+</html>

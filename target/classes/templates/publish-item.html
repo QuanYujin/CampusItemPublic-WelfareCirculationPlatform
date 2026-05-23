@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>发布物品 - 校园闲置物品公益流转平台</title>
+    <style>
+        body { font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif; margin: 0; padding: 0; background-color: #fff5f0; }
+        #titleContainer {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            perspective: 1200px;
+            cursor: default;
+        }
+        #title3d {
+            font-size: 26px;
+            font-weight: 700;
+            color: #fff;
+            transition: transform 0.25s ease-out;
+            user-select: none;
+            margin: 0;
+            text-shadow: 0 1px 0 #ccc, 0 2px 2px rgba(0,0,0,0.2);
+            will-change: transform;
+        }
+        .header {
+            background: linear-gradient(135deg, #ff3c35 0%, #f75f1e 100%);
+            padding: 16px 20px;
+            box-shadow: 0 2px 12px rgba(255,60,53,0.3);
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav {
+            display: flex;
+            gap: 30px;
+        }
+        .nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 16px;
+            padding: 8px 15px;
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+        .nav a:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .login-status {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        .login-status a {
+            color: white;
+            text-decoration: none;
+        }
+        .btn-primary {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 20px;
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+        .btn-primary:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        .user-info {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 15px;
+            cursor: pointer;
+        }
+        .container { max-width: 600px; margin: 30px auto; padding: 0 20px; }
+        .form-box { background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); padding: 30px; }
+        .form-box h2 { text-align: center; color: #333; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; color: #666; font-weight: bold; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-size: 16px; }
+        .form-group textarea { height: 150px; resize: vertical; }
+        .btn { width: 100%; padding: 12px; background: linear-gradient(135deg, #ff3c35 0%, #f75f1e 100%); color: white; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; }
+        .btn:hover { opacity: 0.9; }
+        .btn-secondary { background: #6c757d; margin-top: 10px; }
+        .error { color: red; text-align: center; margin-bottom: 15px; }
+        .success { color: green; text-align: center; margin-bottom: 15px; }
+        .login-required { text-align: center; padding: 50px; }
+        .login-required a { color: #ff3c35; }
+
+        .footer {
+            background: linear-gradient(180deg, #2d3436 0%, #1e272e 100%);
+            padding: 50px 20px;
+            color: rgba(255,255,255,0.7);
+            margin-top: 50px;
+        }
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+        }
+        .footer-brand {
+            flex: 1;
+        }
+        .footer-desc {
+            font-size: 14px;
+            line-height: 1.8;
+        }
+        .footer-links {
+            display: flex;
+            gap: 80px;
+        }
+        .footer-links dl {
+            margin: 0;
+        }
+        .footer-links dt {
+            color: #ff3c35;
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 15px;
+        }
+        .footer-links dd {
+            margin: 0 0 10px 0;
+        }
+        .footer-links dd a {
+            color: rgba(255,255,255,0.6);
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .footer-links dd a:hover {
+            color: #ff3c35;
+        }
+        .footer-bottom {
+            max-width: 1400px;
+            margin: 30px auto 0;
+            padding-top: 25px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+            font-size: 13px;
+            color: rgba(255,255,255,0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div id="titleContainer">
+                <h1 id="title3d">校园闲置物品公益流转平台</h1>
+            </div>
+            <div class="nav">
+                <a href="index.html">首页</a>
+                <a href="publish-item.html">发布物品</a>
+                <a href="user-center.html">个人中心</a>
+                <a href="ai-chat.html">智能助手</a>
+            </div>
+            <div class="login-status" id="loginStatus">
+                <span>欢迎, <span id="username">用户</span></span>
+                <button class="logout-btn" onclick="logout()">退出登录</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="form-box" id="publishForm">
+            <h2>发布闲置物品</h2>
+            <div class="error" id="error"></div>
+            <div class="success" id="success"></div>
+            
+            <div class="form-group">
+                <label for="title">物品标题</label>
+                <input type="text" id="title" placeholder="请输入物品标题">
+            </div>
+            
+            <div class="form-group">
+                <label for="category">物品分类</label>
+                <select id="category">
+                    <option value="">请选择分类</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="content">物品描述</label>
+                <textarea id="content" placeholder="请详细描述物品的状况、使用时间等信息..."></textarea>
+            </div>
+            
+            <button class="btn" onclick="publishItem()">发布物品</button>
+            <button class="btn btn-secondary" onclick="goBack()">取消</button>
+        </div>
+
+        <div class="login-required" id="loginRequired" style="display:none;">
+            <h2>请先登录</h2>
+            <p><a href="login.html">点击这里登录</a></p>
+        </div>
+    </div>
+
+    <script>
+        function checkLogin() {
+            const userId = localStorage.getItem('userId');
+            if (!userId) {
+                document.getElementById('publishForm').style.display = 'none';
+                document.getElementById('loginRequired').style.display = 'block';
+                return false;
+            }
+            return true;
+        }
+
+        function loadCategories() {
+            fetch('/api/category/list')
+                .then(res => res.json())
+                .then(response => {
+                    if (response.code === 200 && response.data) {
+                        const select = document.getElementById('category');
+                        response.data.forEach(cat => {
+                            const option = document.createElement('option');
+                            option.value = cat.id;
+                            option.textContent = cat.name;
+                            select.appendChild(option);
+                        });
+                    }
+                });
+        }
+
+        function publishItem() {
+            if (!checkLogin()) return;
+
+            const title = document.getElementById('title').value;
+            const categoryId = document.getElementById('category').value;
+            const content = document.getElementById('content').value;
+
+            document.getElementById('error').textContent = '';
+            document.getElementById('success').textContent = '';
+
+            if (!title || !categoryId || !content) {
+                document.getElementById('error').textContent = '请填写完整信息';
+                return;
+            }
+
+            if (title.length < 2) {
+                document.getElementById('error').textContent = '标题至少需要2个字符';
+                return;
+            }
+
+            const userId = localStorage.getItem('userId');
+
+            fetch('/api/item/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, categoryId, content, userId: parseInt(userId) })
+            })
+            .then(res => res.json())
+            .then(response => {
+                if (response.code === 200) {
+                    document.getElementById('success').textContent = '发布成功！即将跳转到首页...';
+                    setTimeout(() => { window.location.href = 'index.html'; }, 1500);
+                } else {
+                    document.getElementById('error').textContent = response.message || '发布失败';
+                }
+            })
+            .catch(() => {
+                document.getElementById('error').textContent = '网络错误';
+            });
+        }
+
+        function goBack() {
+            window.location.href = 'index.html';
+        }
+
+        window.onload = () => {
+            checkLogin();
+            if (checkLogin()) {
+                loadCategories();
+            }
+        };
+
+        const titleContainer = document.getElementById('titleContainer');
+        const title3d = document.getElementById('title3d');
+        if (titleContainer && title3d) {
+            document.addEventListener('mousemove', (e) => {
+                const rect = titleContainer.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                let rotateX = (y / rect.height) * -6;
+                let rotateY = (x / rect.width) * 6;
+                rotateX = Math.max(-6, Math.min(6, rotateX));
+                rotateY = Math.max(-6, Math.min(6, rotateY));
+                title3d.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+        }
+    </script>
+
+    <div class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="logo" style="font-size:20px;font-weight:bold;color:#ff3c35;">校园闲置物品公益流转平台</div>
+                <p class="footer-desc">让闲置物品焕发新生，传递爱心与温暖</p>
+            </div>
+            <div class="footer-links">
+                <dl>
+                    <dt>关于平台</dt>
+                    <dd><a href="#">平台介绍</a></dd>
+                    <dd><a href="#">联系我们</a></dd>
+                    <dd><a href="#">问题反馈</a></dd>
+                </dl>
+                <dl>
+                    <dt>交易保障</dt>
+                    <dd><a href="#">退换规则</a></dd>
+                    <dd><a href="#">纠纷处理</a></dd>
+                    <dd><a href="#">公益说明</a></dd>
+                </dl>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            Copyright © 2026 校园闲置物品公益流转平台 版权所有
+        </div>
+    </div>
+</body>
+</html>

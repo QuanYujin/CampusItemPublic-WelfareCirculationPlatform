@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title >校园闲置物品公益流转平台</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif; background-color: #fff5f0; }
+        /* 3D标题容器：核心是 perspective 透视属性 */
+        #titleContainer {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0; /* 关键：去掉30px上下间距，压缩导航高度 */
+            perspective: 1200px;
+            cursor: default;
+        }
+
+        /* 3D标题 - 新增文字厚度 + 保留原有效果 */
+        #title3d {
+            font-size: 26px; /* 轻微缩小标题，更适配导航栏 */
+            font-weight: 700;
+            color: #fff; /* 白色文字适配红色导航栏 */
+            transition: transform 0.25s ease-out;
+            user-select: none;
+            margin: 0;
+            /* 👇 核心：文字3D立体厚度（多层阴影实现） */
+            text-shadow:
+                    0 1px 0 #ccc,
+                    0 2px 2px rgba(0,0,0,0.2);
+            transform-style: preserve-3d; /* 增强3D质感 */
+        }
+        /* 顶部导航 */
+        .header {
+            background: linear-gradient(135deg, #ff3c35 0%, #f75f1e 100%);
+            padding: 16px 20px;
+            box-shadow: 0 2px 12px rgba(255,60,53,0.3);
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .nav {
+            display: flex;
+            gap: 30px;
+        }
+        .nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 16px;
+            padding: 8px 15px;
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+        .nav a:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .login-status {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        .login-status a {
+            color: white;
+            text-decoration: none;
+        }
+        .btn-primary {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 20px;
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+        .btn-primary:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        .user-info {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 15px;
+            cursor: pointer;
+        }
+
+        /* 轮播图 */
+        .carousel-container {
+            max-width: 1400px;
+            margin: 20px auto;
+            height: 350px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .carousel-track {
+            display: flex;
+            transition: transform 0.5s ease;
+            height: 100%;
+        }
+        .carousel-slide {
+            flex-shrink: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .carousel-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .carousel-indicators {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            gap: 12px;
+        }
+        .carousel-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.6);
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid rgba(255,60,53,0.5);
+        }
+        .carousel-indicator.active {
+            width: 30px;
+            border-radius: 6px;
+            background: #ff3c35;
+            border-color: #ff3c35;
+        }
+        .carousel-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 45px;
+            height: 45px;
+            background: rgba(255,255,255,0.9);
+            border: none;
+            border-radius: 50%;
+            color: #ff3c35;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+        }
+        .carousel-arrow:hover {
+            background: #fff;
+            transform: translateY(-50%) scale(1.1);
+        }
+        .carousel-arrow.prev { left: 15px; }
+        .carousel-arrow.next { right: 15px; }
+
+        /* 主体内容 */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            width: 280px;
+            flex-shrink: 0;
+        }
+        .notice-box {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            padding: 20px;
+            margin-bottom: 20px;
+            border-top: 4px solid #ff3c35;
+        }
+        .notice-box h3 {
+            margin: 0 0 18px 0;
+            color: #333;
+            font-size: 18px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #ffe0db;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .notice-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .notice-item:last-child { border-bottom: none; }
+        .notice-item:hover {
+            padding-left: 8px;
+            color: #ff3c35;
+        }
+        .notice-item .title {
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 4px;
+        }
+        .notice-item .time {
+            font-size: 12px;
+            color: #999;
+        }
+
+        /* 分类导航 */
+        .category-box {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            padding: 20px;
+        }
+        .category-box h3 {
+            margin: 0 0 15px 0;
+            color: #333;
+            font-size: 18px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #ffe0db;
+        }
+        .category-list {
+            list-style: none;
+        }
+        .category-list li {
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 5px;
+        }
+        .category-list li:hover, .category-list li.active {
+            background: linear-gradient(135deg, #ff3c35 0%, #f75f1e 100%);
+            color: white;
+        }
+
+        /* 主内容区 */
+        .main-content {
+            flex: 1;
+        }
+        .search-bar {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .search-bar input {
+            flex: 1;
+            min-width: 250px;
+            height: 44px;
+            padding: 0 20px;
+            border: 2px solid #ffe0db;
+            border-radius: 22px;
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s;
+        }
+        .search-bar input:focus {
+            border-color: #ff3c35;
+            box-shadow: 0 0 0 3px rgba(255,60,53,0.1);
+        }
+        .search-bar button {
+            height: 44px;
+            padding: 0 25px;
+            border: none;
+            border-radius: 22px;
+            cursor: pointer;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+        .btn-search {
+            background: linear-gradient(135deg, #ff3c35 0%, #f75f1e 100%);
+            color: white;
+        }
+        .btn-search:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255,60,53,0.4);
+        }
+        .btn-refresh {
+            background: #fff5f0;
+            color: #ff3c35;
+            border: 1px solid #ffe0db;
+        }
+        .btn-refresh:hover {
+            background: #ffe0db;
+        }
+
+        /* 物品网格 */
+        .item-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .item-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            overflow: hidden;
+            transition: all 0.4s;
+            cursor: pointer;
+            border-top: 4px solid #ff3c35;
+        }
+        .item-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.15);
+        }
+        .item-image {
+            height: 200px;
+            background: linear-gradient(135deg, #fff5f0 0%, #ffe0db 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: transform 0.4s;
+        }
+        .item-card:hover .item-image img {
+            transform: scale(1.05);
+        }
+        .item-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .badge-pending { background: #fff3cd; color: #856404; }
+        .badge-active { background: #d4edda; color: #155724; }
+        .badge-offline { background: #f8d7da; color: #721c24; }
+        .badge-applied { background: #cce5ff; color: #004085; }
+        .item-info {
+            padding: 20px;
+        }
+        .item-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .item-desc {
+            font-size: 13px;
+            color: #999;
+            margin-bottom: 12px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-height: 1.5;
+        }
+        .item-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .item-category {
+            background: linear-gradient(135deg, #fff5f0 0%, #ffe0db 100%);
+            color: #ff3c35;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .item-time {
+            font-size: 12px;
+            color: #bbb;
+        }
+        .btn-detail {
+            display: block;
+            text-align: center;
+            padding: 10px;
+            background: linear-gradient(135deg, #ff3c35 0%, #f75f1e 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        .btn-detail:hover {
+            opacity: 0.9;
+            transform: scale(1.02);
+        }
+
+        /* 空状态 */
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 80px 40px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+        .empty-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+        .empty-title {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+        .empty-action {
+            display: inline-block;
+            padding: 12px 35px;
+            background: linear-gradient(135deg, #ff3c35 0%, #f75f1e 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 500;
+        }
+
+        /* 弹窗 */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s;
+        }
+        .modal-overlay.show { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal {
+            background: white;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: slideUp 0.3s;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .modal-header {
+            flex-shrink: 0;
+            background: linear-gradient(135deg, #ff3c35 0%, #f75f1e 100%);
+            color: white;
+            padding: 20px 25px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-header h2 {
+            margin: 0;
+            font-size: 20px;
+            color: #fff;
+        }
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            background: rgba(255,255,255,0.2);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .modal-close:hover {
+            background: rgba(255,255,255,0.3);
+            transform: rotate(90deg);
+        }
+        .modal-body {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            max-height: calc(90vh - 140px);
+        }
+        .modal-content {
+            background: #fafafa;
+            padding: 20px;
+            border-radius: 8px;
+            line-height: 1.8;
+            font-size: 15px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .modal-content h1, .modal-content h2, .modal-content h3 {
+            margin: 15px 0 10px 0;
+            color: #333;
+        }
+        .modal-content p {
+            margin: 10px 0;
+        }
+        .modal-content ul, .modal-content ol {
+            margin: 10px 0 10px 20px;
+        }
+        .modal-content li {
+            margin: 5px 0;
+        }
+        .modal-content strong {
+            font-weight: bold;
+            color: #ff3c35;
+        }
+        .modal-content em {
+            font-style: italic;
+        }
+        .modal-content code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        .modal-content pre {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+        .modal-content blockquote {
+            border-left: 4px solid #ff3c35;
+            padding-left: 15px;
+            margin: 15px 0;
+            color: #666;
+        }
+        .modal-time {
+            color: #999;
+            font-size: 13px;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        /* 页脚 */
+        .footer {
+            background: linear-gradient(180deg, #2d3436 0%, #1e272e 100%);
+            padding: 50px 20px;
+            color: rgba(255,255,255,0.7);
+        }
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+        }
+        .footer-brand {
+            flex: 1;
+        }
+        .footer-brand .logo {
+            margin-bottom: 15px;
+        }
+        .footer-desc {
+            font-size: 14px;
+            line-height: 1.8;
+        }
+        .footer-links {
+            display: flex;
+            gap: 80px;
+        }
+        .footer-links dl {
+            margin: 0;
+        }
+        .footer-links dt {
+            color: #ff3c35;
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 15px;
+        }
+        .footer-links dd {
+            margin: 0 0 10px 0;
+        }
+        .footer-links dd a {
+            color: rgba(255,255,255,0.6);
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .footer-links dd a:hover {
+            color: #ff3c35;
+        }
+        .footer-bottom {
+            max-width: 1400px;
+            margin: 30px auto 0;
+            padding-top: 25px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+            font-size: 13px;
+            color: rgba(255,255,255,0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="header-content">
+            <div id="titleContainer">
+                <h1 id="title3d">校园闲置物品公益流转平台</h1>
+            </div>
+            <div class="nav">
+                <a href="index.html">首页</a>
+                <a href="publish-item.html">发布物品</a>
+                <a href="user-center.html">个人中心</a>
+                <a href="ai-chat.html">智能助手</a>
+            </div>
+            <div class="login-status" id="loginStatus">
+                <a href="login.html">登录</a>
+                <a href="register.html" class="btn-primary">注册</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 轮播图 -->
+    <div class="carousel-container" id="carousel">
+        <div class="carousel-track" id="carouselTrack">
+            <div class="carousel-slide"><img src="/images/轮播图/轮播图_1.png" alt="轮播图_1"></div>
+            <div class="carousel-slide"><img src="/images/轮播图/轮播图_2.png" alt="轮播图_2"></div>
+            <div class="carousel-slide"><img src="/images/轮播图/轮播图_3.png" alt="轮播图_3"></div>
+        </div>
+        <button class="carousel-arrow prev" onclick="prevSlide()">&#10094;</button>
+        <button class="carousel-arrow next" onclick="nextSlide()">&#10095;</button>
+        <div class="carousel-indicators" id="carouselIndicators">
+            <span class="carousel-indicator active"></span>
+            <span class="carousel-indicator"></span>
+            <span class="carousel-indicator"></span>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="sidebar">
+            <div class="notice-box">
+                <h3>📢 平台公告</h3>
+                <div id="noticeList">
+                    <!-- 公告列表通过JS加载 -->
+                </div>
+            </div>
+            <div class="category-box">
+                <h3>📁 物品分类</h3>
+                <ul class="category-list" id="categoryList">
+                    <li class="active" data-id="">全部物品</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="search-bar">
+                <input type="text" id="keyword" placeholder="搜索闲置物品..." onkeyup="if(event.keyCode==13) searchItems()">
+                <button class="btn-search" onclick="searchItems()">搜索</button>
+                <button class="btn-refresh" onclick="loadItems()">刷新</button>
+            </div>
+            <div class="section-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+                <div class="section-title" style="font-size:20px;font-weight:bold;color:#333;display:flex;align-items:center;gap:10px;">
+                    <span style="width:4px;height:20px;background:#ff3c35;border-radius:2px;"></span>
+                    猜你喜欢 / 为你推荐
+                </div>
+<!--                <button class="btn-refresh" onclick="loadItems()" style="border:none;background:none;color:#ff3c35;cursor:pointer;">换一批 ↻</button>-->
+            </div>
+
+            <div class="item-grid" id="itemList">
+                <!-- 物品卡片将通过JS动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 公告详情弹窗 -->
+    <div class="modal-overlay" id="noticeModal" onclick="closeModal()">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2 id="modalTitle">公告详情</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-content" id="modalContent"></div>
+                <div class="modal-time" id="modalTime"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <div class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="logo">校园闲置物品公益流转平台</div>
+                <p class="footer-desc">让闲置物品焕发新生，共建绿色校园。我们致力于为同学们提供一个安全、便捷的闲置物品流转平台。</p>
+            </div>
+            <div class="footer-links">
+                <dl>
+                    <dt>闲置指南</dt>
+                    <dd><a href="#">发布流程</a></dd>
+                    <dd><a href="#">交易须知</a></dd>
+                    <dd><a href="#">物品规范</a></dd>
+                </dl>
+                <dl>
+                    <dt>关于平台</dt>
+                    <dd><a href="#">平台介绍</a></dd>
+                    <dd><a href="#">联系我们</a></dd>
+                    <dd><a href="#">问题反馈</a></dd>
+                </dl>
+                <dl>
+                    <dt>交易保障</dt>
+                    <dd><a href="#">退换规则</a></dd>
+                    <dd><a href="#">纠纷处理</a></dd>
+                    <dd><a href="#">公益说明</a></dd>
+                </dl>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            Copyright © 2026 校园闲置物品公益流转平台 版权所有
+        </div>
+    </div>
+
+    <script>
+        // 3D标题 全局鼠标跟随 稳动版
+        const titleContainer = document.getElementById('titleContainer');
+        const title3d = document.getElementById('title3d');
+
+        if (titleContainer && title3d) {
+            // 恢复全局监听，整个页面鼠标都生效
+            document.addEventListener('mousemove', (e) => {
+                const rect = titleContainer.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+
+                // 幅度压得很小，温柔微动
+                let rotateX = (y / rect.height) * -6;
+                let rotateY = (x / rect.width) * 6;
+
+                // 强制锁死范围，卡死最大角度，杜绝翻跟头
+                rotateX = Math.max(-6, Math.min(6, rotateX));
+                rotateY = Math.max(-6, Math.min(6, rotateY));
+
+                title3d.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+
+            // 鼠标离开自动回正
+            document.addEventListener('mouseleave', () => {
+                title3d.style.transform = `rotateX(0deg) rotateY(0deg)`;
+            });
+        }
+        // 图片映射
+        const IMAGE_MAP = {
+            '高数教材': '/images/物品/书籍.png',
+            '高等数学': '/images/物品/书籍.png',
+            '数学教材': '/images/物品/书籍.png',
+            '书籍': '/images/物品/书籍.png',
+            '教材': '/images/物品/书籍.png',
+            '小米台灯': '/images/物品/小米台灯.png',
+            '台灯': '/images/物品/小米台灯.png',
+            '灯': '/images/物品/小米台灯.png',
+            '电热水壶': '/images/物品/电热水壶.png',
+            '水壶': '/images/物品/电热水壶.png',
+            '热水壶': '/images/物品/电热水壶.png',
+            '笔记本套装': '/images/物品/笔记本.png',
+            '笔记本': '/images/物品/笔记本.png',
+            '文具': '/images/物品/笔记本.png',
+            '羽毛球拍': '/images/物品/羽毛球拍.png',
+            '球拍': '/images/物品/羽毛球拍.png',
+            '运动': '/images/物品/羽毛球拍.png',
+            '球': '/images/物品/羽毛球拍.png'
+        };
+
+        const CATEGORY_IMAGES = {
+            1: '/images/默认图/书籍教材.png',
+            2: '/images/默认图/电子设备.png',
+            3: '/images/默认图/生活物品.png',
+            4: '/images/默认图/服装鞋帽.png',
+            5: '/images/默认图/运动器材.png',
+            6: '/images/默认图/学习用品.png'
+        };
+
+
+        function getImageForItem(title, categoryId) {
+            for (const [keyword, image] of Object.entries(IMAGE_MAP)) {
+                if (title && title.includes(keyword)) {
+                    return image;
+                }
+            }
+            return CATEGORY_IMAGES[categoryId] || '/images/默认图/生活物品.png';
+        }
+
+        function checkLoginStatus() {
+            const userId = localStorage.getItem('userId');
+            const username = localStorage.getItem('username');
+            const loginStatus = document.getElementById('loginStatus');
+
+            if (userId && username) {
+                loginStatus.innerHTML = `
+                    <div class="user-info">
+                        <span>欢迎, ${username}</span>
+                        <button class="logout-btn" onclick="logout()">退出</button>
+                    </div>
+                `;
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('userId');
+            localStorage.removeItem('username');
+            localStorage.removeItem('userStatus');
+            localStorage.removeItem('userType');
+            window.location.href = 'login.html';
+        }
+
+        function loadCategories() {
+            fetch('/api/category/list')
+                .then(res => res.json())
+                .then(response => {
+                    if (response.code === 200 && response.data) {
+                        const list = document.getElementById('categoryList');
+                        response.data.forEach(cat => {
+                            const li = document.createElement('li');
+                            li.dataset.id = cat.id;
+                            li.textContent = cat.name;
+                            list.appendChild(li);
+                        });
+                        bindCategoryClick();
+                    }
+                });
+        }
+
+        function bindCategoryClick() {
+            document.querySelectorAll('.category-list li').forEach(item => {
+                item.addEventListener('click', function() {
+                    document.querySelectorAll('.category-list li').forEach(el => el.classList.remove('active'));
+                    this.classList.add('active');
+                    const categoryId = this.dataset.id;
+                    loadItems(categoryId || null);
+                });
+            });
+        }
+
+        function loadNotices() {
+            fetch('/api/notice/list')
+                .then(res => res.json())
+                .then(response => {
+                    if (response.code === 200 && response.data) {
+                        const container = document.getElementById('noticeList');
+                        if (response.data.length === 0) {
+                            container.innerHTML = '<p style="color:#999;text-align:center;padding:20px 0;">暂无公告</p>';
+                            return;
+                        }
+                        container.innerHTML = response.data.map(notice => `
+                            <div class="notice-item" onclick="showNoticeDetail(${notice.id})">
+                                <div class="title">${notice.title}</div>
+                                <div class="time">${notice.createTime || ''}</div>
+                            </div>
+                        `).join('');
+                    }
+                });
+        }
+
+        function showNoticeDetail(id) {
+            fetch(`/api/notice/detail?noticeId=${id}`)
+                .then(res => res.json())
+                .then(response => {
+                    if (response.code === 200 && response.data) {
+                        const notice = response.data;
+                        document.getElementById('modalTitle').textContent = notice.title;
+                        let content = notice.content || '';
+                        content = content.replace(/\n/g, '\n');
+                        document.getElementById('modalContent').innerHTML = marked.parse(content);
+                        document.getElementById('modalTime').textContent = `发布时间: ${notice.createTime || ''}`;
+                        document.getElementById('noticeModal').classList.add('show');
+                    }
+                });
+        }
+
+        function closeModal() {
+            document.getElementById('noticeModal').classList.remove('show');
+        }
+
+        function loadItems(categoryId = null) {
+            let url = '/api/item/list';
+            if (categoryId !== null && categoryId !== '') {
+                url = `/api/item/search?categoryId=${categoryId}`;
+            }
+            fetch(url)
+                .then(res => res.json())
+                .then(response => {
+                    if (response.code === 200 && response.data) {
+                        const userId = localStorage.getItem('userId');
+                        if (userId) {
+                            loadAppliedItems(response.data, userId);
+                        } else {
+                            renderItems(response.data, {});
+                        }
+                    } else {
+                        renderItems([]);
+                    }
+                })
+                .catch(err => renderItems([]));
+        }
+
+        function loadAppliedItems(items, userId) {
+            const appliedMap = {};
+            const promises = items.map(item => {
+                return fetch(`/api/apply/check?itemId=${item.id}&userId=${userId}`)
+                    .then(res => res.json())
+                    .then(response => {
+                        if (response.code === 200 && response.data) {
+                            appliedMap[item.id] = response.data;
+                        }
+                    })
+                    .catch(() => {});
+            });
+
+            Promise.all(promises).then(() => {
+                renderItems(items, appliedMap);
+            });
+        }
+
+        function searchItems() {
+            const keyword = document.getElementById('keyword').value;
+            const activeLi = document.querySelector('.category-list li.active');
+            const categoryId = activeLi?.dataset.id || '';
+            let url = '/api/item/search?';
+            if (keyword) url += `keyword=${encodeURIComponent(keyword)}&`;
+            if (categoryId) url += `categoryId=${categoryId}&`;
+            fetch(url)
+                .then(res => res.json())
+                .then(response => {
+                    if (response.code === 200 && response.data) {
+                        renderItems(response.data);
+                    } else {
+                        renderItems([]);
+                    }
+                })
+                .catch(err => renderItems([]));
+        }
+
+        function renderItems(items, appliedMap = {}) {
+            const container = document.getElementById('itemList');
+            container.innerHTML = '';
+
+            if (!items || items.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📦</div>
+                        <p class="empty-title">暂无物品，去发布一个吧！</p>
+                        <a href="publish-item.html" class="empty-action">立即发布</a>
+                    </div>
+                `;
+                return;
+            }
+
+            items.forEach(item => {
+                // 获取图片：优先使用标题匹配，其次使用 categoryId 匹配默认图
+                const imageSrc = getImageForItem(item.title, item.categoryId);
+
+                let statusClass = item.status === 0 ? 'badge-pending' : (item.status === 1 ? 'badge-active' : 'badge-offline');
+                let statusText = item.status === 0 ? '待审核' : (item.status === 1 ? '在售' : '已下架');
+
+                const applyInfo = appliedMap[item.id];
+                if (applyInfo && item.status === 1) {
+                    statusClass = 'badge-applied';
+                    if (applyInfo.status === 0) {
+                        statusText = '已申领(待审核)';
+                    } else if (applyInfo.status === 1) {
+                        statusText = applyInfo.appointTime ? '已预约' : '已通过';
+                    } else if (applyInfo.status === 3) {
+                        statusText = '已领取';
+                    }
+                }
+
+                const card = document.createElement('div');
+                card.className = 'item-card';
+                card.innerHTML = `
+                    <div class="item-image">
+                        <img src="${imageSrc}" alt="${item.title}">
+                        <span class="item-badge ${statusClass}">${statusText}</span>
+                    </div>
+                    <div class="item-info">
+                        <h3 class="item-title">${escapeHtml(item.title)}</h3>
+                        <p class="item-desc">${escapeHtml(item.content)}</p>
+                        <div class="item-meta">
+                            <!-- 这里直接使用 item.categoryName -->
+                            <span class="item-category">${item.categoryName || '未分类'}</span>
+                            <span class="item-time">${item.createTime || ''}</span>
+                        </div>
+                        <a href="item-detail.html?id=${item.id}" class="btn-detail">查看详情</a>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 轮播图控制
+        let currentSlide = 0;
+
+        function updateSlide() {
+            const track = document.getElementById('carouselTrack');
+            const indicators = document.querySelectorAll('.carousel-indicator');
+            track.style.transform = `translateX(-${currentSlide * 100}%)`;
+            indicators.forEach((indicator, index) => {
+                indicator.classList.toggle('active', index === currentSlide);
+            });
+        }
+
+        function nextSlide() {
+            const slides = document.querySelectorAll('.carousel-slide');
+            currentSlide = (currentSlide + 1) % slides.length;
+            updateSlide();
+        }
+
+        function prevSlide() {
+            const slides = document.querySelectorAll('.carousel-slide');
+            currentSlide = (currentSlide - 1 + slides.length) % slides.length;
+            updateSlide();
+        }
+
+        document.querySelectorAll('.carousel-indicator').forEach((indicator, index) => {
+            indicator.addEventListener('click', () => {
+                currentSlide = index;
+                updateSlide();
+            });
+        });
+
+        let slideInterval = setInterval(nextSlide, 5000);
+        const carousel = document.getElementById('carousel');
+        carousel.addEventListener('mouseenter', () => clearInterval(slideInterval));
+        carousel.addEventListener('mouseleave', () => slideInterval = setInterval(nextSlide, 5000));
+
+        window.onload = () => {
+            checkLoginStatus();
+            loadCategories();
+            loadNotices();
+            loadItems();
+        };
+    </script>
+</body>
+</html>

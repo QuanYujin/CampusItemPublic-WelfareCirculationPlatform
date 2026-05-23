@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI智能助手 - 校园闲置物品公益流转平台</title>
+    <style>
+        body { font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif; margin: 0; padding: 0; background-color: #fff5f0; }
+        #titleContainer {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            perspective: 1200px;
+            cursor: default;
+        }
+        #title3d {
+            font-size: 26px;
+            font-weight: 700;
+            color: #fff;
+            transition: transform 0.25s ease-out;
+            user-select: none;
+            margin: 0;
+            text-shadow: 0 1px 0 #ccc, 0 2px 2px rgba(0,0,0,0.2);
+            will-change: transform;
+        }
+        .header {
+            background: linear-gradient(135deg, #ff3c35 0%, #f75f1e 100%);
+            padding: 16px 20px;
+            box-shadow: 0 2px 12px rgba(255,60,53,0.3);
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav {
+            display: flex;
+            gap: 30px;
+        }
+        .nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 16px;
+            padding: 8px 15px;
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+        .nav a:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .login-status {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        .login-status a {
+            color: white;
+            text-decoration: none;
+        }
+        .btn-primary {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 20px;
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+        .btn-primary:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        .user-info {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 15px;
+            cursor: pointer;
+        }
+        .chat-container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
+        .chat-box { background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); overflow: hidden; }
+        .chat-header { background: linear-gradient(135deg, #ff3c35 0%, #f75f1e 100%); color: white; padding: 15px 20px; }
+        .chat-messages { height: 400px; overflow-y: auto; padding: 20px; }
+        .message { margin-bottom: 20px; }
+        .user-message { text-align: right; }
+        .user-message .content { background: linear-gradient(135deg, #ff3c35 0%, #f75f1e 100%); color: white; display: inline-block; padding: 12px 18px; border-radius: 20px; max-width: 70%; }
+        .ai-message { text-align: left; }
+        .ai-message .content { background: #f0f4f8; color: #333; display: inline-block; padding: 12px 18px; border-radius: 20px; max-width: 70%; }
+        .chat-input { padding: 20px; border-top: 1px solid #eee; display: flex; gap: 10px; }
+        .chat-input textarea { flex: 1; padding: 12px; border: 1px solid #ddd; border-radius: 8px; resize: none; font-size: 14px; }
+        .chat-input button { padding: 12px 30px; background: linear-gradient(135deg, #ff3c35 0%, #f75f1e 100%); color: white; border: none; border-radius: 8px; cursor: pointer; }
+        .chat-input button:hover { opacity: 0.9; }
+        .quick-questions { padding: 15px 20px; border-top: 1px solid #eee; }
+        .quick-questions h4 { margin: 0 0 10px 0; font-size: 14px; color: #666; }
+        .quick-questions .tags { display: flex; flex-wrap: wrap; gap: 10px; }
+        .quick-questions .tag { padding: 8px 16px; background: #f8f9fa; border: 1px solid #ddd; border-radius: 20px; cursor: pointer; font-size: 13px; }
+        .quick-questions .tag:hover { background: #e9ecef; }
+        .loading { color: #ff3c35; font-style: italic; }
+
+        .footer {
+            background: linear-gradient(180deg, #2d3436 0%, #1e272e 100%);
+            padding: 50px 20px;
+            color: rgba(255,255,255,0.7);
+            margin-top: 50px;
+        }
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+        }
+        .footer-brand {
+            flex: 1;
+        }
+        .footer-desc {
+            font-size: 14px;
+            line-height: 1.8;
+        }
+        .footer-links {
+            display: flex;
+            gap: 80px;
+        }
+        .footer-links dl {
+            margin: 0;
+        }
+        .footer-links dt {
+            color: #ff3c35;
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 15px;
+        }
+        .footer-links dd {
+            margin: 0 0 10px 0;
+        }
+        .footer-links dd a {
+            color: rgba(255,255,255,0.6);
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .footer-links dd a:hover {
+            color: #ff3c35;
+        }
+        .footer-bottom {
+            max-width: 1400px;
+            margin: 30px auto 0;
+            padding-top: 25px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+            font-size: 13px;
+            color: rgba(255,255,255,0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div id="titleContainer">
+                <h1 id="title3d">校园闲置物品公益流转平台</h1>
+            </div>
+            <div class="nav">
+                <a href="index.html">首页</a>
+                <a href="publish-item.html">发布物品</a>
+                <a href="user-center.html">个人中心</a>
+                <a href="ai-chat.html">智能助手</a>
+            </div>
+            <div class="login-status" id="loginStatus">
+                <span>欢迎, <span id="username">用户</span></span>
+                <button class="logout-btn" onclick="logout()">退出登录</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="chat-container">
+        <div class="chat-box">
+            <div class="chat-header">
+                <h3>AI智能助手</h3>
+                <p style="font-size:12px;opacity:0.8;">有什么可以帮您的？</p>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <div class="message ai-message">
+                    <div class="content">
+                        <p>你好！我是校园闲置物品平台的AI助手，有什么可以帮助您的？</p>
+                        <p style="font-size:13px;color:#666;margin-top:10px;">你可以这样问我：</p>
+                        <ul style="font-size:12px;color:#666;margin-top:5px;">
+                            <li>有哪些物品？</li>
+                            <li>笔记本套装属于哪个分类？</li>
+                            <li>怎么发布物品？</li>
+                            <li>公告有几篇？</li>
+                            <li>帮我写一个物品描述</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="quick-questions">
+                <h4>快速提问</h4>
+                <div class="tags">
+                    <span class="tag" onclick="sendMessage('有哪些物品')">有哪些物品</span>
+                    <span class="tag" onclick="sendMessage('有哪些分类')">有哪些分类</span>
+                    <span class="tag" onclick="sendMessage('怎么发布物品')">怎么发布物品</span>
+                    <span class="tag" onclick="sendMessage('公告有几篇')">公告有几篇</span>
+                    <span class="tag" onclick="sendMessage('帮我写一个物品描述')">写物品描述</span>
+                </div>
+            </div>
+
+            <div class="chat-input">
+                <textarea id="messageInput" placeholder="输入您的问题..." rows="3"></textarea>
+                <button onclick="sendMessage()">发送</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const userId = localStorage.getItem('userId') || 1;
+        const username = localStorage.getItem('username') || '用户';
+        document.getElementById('username').textContent = username;
+
+        function sendMessage(text) {
+            const input = document.getElementById('messageInput');
+            const message = text || input.value.trim();
+            
+            if (!message) return;
+
+            input.value = '';
+            
+            // 添加用户消息
+            addMessage('user', message);
+            
+            // 显示加载中
+            addMessage('ai', '<span class="loading">AI正在思考...</span>', true);
+
+            // 调用AI接口
+            fetch('/api/ai/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId, question: message })
+            })
+            .then(res => res.json())
+            .then(data => {
+                // 移除加载状态并显示回答
+                const messages = document.getElementById('chatMessages');
+                messages.removeChild(messages.lastChild);
+                
+                if (data.success) {
+                    addMessage('ai', data.answer);
+                } else {
+                    addMessage('ai', '抱歉，我暂时无法回答这个问题。');
+                }
+            })
+            .catch(() => {
+                const messages = document.getElementById('chatMessages');
+                messages.removeChild(messages.lastChild);
+                addMessage('ai', '网络错误，请稍后重试。');
+            });
+        }
+
+        function addMessage(type, content, isLoading = false) {
+            const container = document.getElementById('chatMessages');
+            const message = document.createElement('div');
+            message.className = `message ${type}-message`;
+            message.innerHTML = `<div class="content">${content}</div>`;
+            
+            if (!isLoading) {
+                const time = new Date().toLocaleTimeString();
+                message.innerHTML += `<p style="font-size:10px;color:#999;margin-top:5px;">${time}</p>`;
+            }
+            
+            container.appendChild(message);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // 回车键发送
+        document.getElementById('messageInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        const titleContainer = document.getElementById('titleContainer');
+        const title3d = document.getElementById('title3d');
+        if (titleContainer && title3d) {
+            document.addEventListener('mousemove', (e) => {
+                const rect = titleContainer.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                let rotateX = (y / rect.height) * -6;
+                let rotateY = (x / rect.width) * 6;
+                rotateX = Math.max(-6, Math.min(6, rotateX));
+                rotateY = Math.max(-6, Math.min(6, rotateY));
+                title3d.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+        }
+    </script>
+
+    <div class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="logo" style="font-size:20px;font-weight:bold;color:#ff3c35;">校园闲置物品公益流转平台</div>
+                <p class="footer-desc">让闲置物品焕发新生，传递爱心与温暖</p>
+            </div>
+            <div class="footer-links">
+                <dl>
+                    <dt>关于平台</dt>
+                    <dd><a href="#">平台介绍</a></dd>
+                    <dd><a href="#">联系我们</a></dd>
+                    <dd><a href="#">问题反馈</a></dd>
+                </dl>
+                <dl>
+                    <dt>交易保障</dt>
+                    <dd><a href="#">退换规则</a></dd>
+                    <dd><a href="#">纠纷处理</a></dd>
+                    <dd><a href="#">公益说明</a></dd>
+                </dl>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            Copyright © 2026 校园闲置物品公益流转平台 版权所有
+        </div>
+    </div>
+</body>
+</html>

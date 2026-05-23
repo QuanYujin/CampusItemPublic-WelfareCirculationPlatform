@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>物品详情 - 校园闲置物品公益流转平台</title>
+    <style>
+        body { font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif; margin: 0; padding: 0; background-color: #fff5f0; }
+        #titleContainer {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            perspective: 1200px;
+            cursor: default;
+        }
+        #title3d {
+            font-size: 26px;
+            font-weight: 700;
+            color: #fff;
+            transition: transform 0.25s ease-out;
+            user-select: none;
+            margin: 0;
+            text-shadow: 0 1px 0 #ccc, 0 2px 2px rgba(0,0,0,0.2);
+            transform-style: preserve-3d;
+        }
+        .header {
+            background: linear-gradient(135deg, #ff3c35 0%, #f75f1e 100%);
+            padding: 16px 20px;
+            box-shadow: 0 2px 12px rgba(255,60,53,0.3);
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav {
+            display: flex;
+            gap: 30px;
+        }
+        .nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 16px;
+            padding: 8px 15px;
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+        .nav a:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .login-status {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        .login-status a {
+            color: white;
+            text-decoration: none;
+        }
+        .btn-primary {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 20px;
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+        .btn-primary:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        .user-info {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 15px;
+            cursor: pointer;
+        }
+        .container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
+        .item-detail { background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); padding: 30px; }
+        .item-detail h1 { color: #333; margin-top: 0; }
+        .status { display: inline-block; padding: 6px 15px; border-radius: 20px; font-size: 14px; margin-bottom: 20px; }
+        .status-0 { background: #fff3cd; color: #856404; }
+        .status-1 { background: #d4edda; color: #155724; }
+        .status-2 { background: #f8d7da; color: #721c24; }
+        .info { margin: 20px 0; color: #666; }
+        .info p { margin: 8px 0; }
+        .btn { padding: 12px 30px; border: none; border-radius: 6px; cursor: pointer; text-decoration: none; display: inline-block; margin-right: 15px; font-size: 16px; color: white; transition: all 0.3s; }
+        .container .btn-primary { background: linear-gradient(135deg, #ff3c35 0%, #f75f1e 100%); }
+        .container .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,60,53,0.4); }
+        .container .btn-success { background: #28a745; }
+        .container .btn-success:hover { opacity: 0.9; }
+        .container .btn-warning { background: #ffc107; color: #333; }
+        .container .btn-warning:hover { opacity: 0.9; }
+        .container .btn-secondary { background: #6c757d; }
+        .container .btn-secondary:hover { opacity: 0.9; }
+        .btn:disabled { background: #ccc; cursor: not-allowed; }
+        .error-msg { color: red; margin-top: 15px; }
+        .success-msg { color: green; margin-top: 15px; }
+        .loading { text-align: center; padding: 50px; color: #999; }
+        .apply-status { padding: 10px; border-radius: 6px; margin-top: 15px; }
+        .apply-pending { background: #fff3cd; color: #856404; }
+        .apply-approved { background: #d4edda; color: #155724; }
+
+        .footer {
+            background: linear-gradient(180deg, #2d3436 0%, #1e272e 100%);
+            padding: 50px 20px;
+            color: rgba(255,255,255,0.7);
+            margin-top: 50px;
+        }
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+        }
+        .footer-brand {
+            flex: 1;
+        }
+        .footer-desc {
+            font-size: 14px;
+            line-height: 1.8;
+        }
+        .footer-links {
+            display: flex;
+            gap: 80px;
+        }
+        .footer-links dl {
+            margin: 0;
+        }
+        .footer-links dt {
+            color: #ff3c35;
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 15px;
+        }
+        .footer-links dd {
+            margin: 0 0 10px 0;
+        }
+        .footer-links dd a {
+            color: rgba(255,255,255,0.6);
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .footer-links dd a:hover {
+            color: #ff3c35;
+        }
+        .footer-bottom {
+            max-width: 1400px;
+            margin: 30px auto 0;
+            padding-top: 25px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+            font-size: 13px;
+            color: rgba(255,255,255,0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div id="titleContainer">
+                <h1 id="title3d">校园闲置物品公益流转平台</h1>
+            </div>
+            <div class="nav">
+                <a href="index.html">首页</a>
+                <a href="publish-item.html">发布物品</a>
+                <a href="user-center.html">个人中心</a>
+                <a href="ai-chat.html">智能助手</a>
+            </div>
+            <div class="login-status" id="loginStatus">
+                <span>欢迎, <span id="username">用户</span></span>
+                <button class="logout-btn" onclick="logout()">退出登录</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="item-detail" id="itemDetail">
+            <div class="loading">加载中...</div>
+        </div>
+    </div>
+
+    <script>
+        let currentItem = null;
+        let userApplied = false;
+        let applyStatus = null;
+        let appointTime = null;
+        let isOwner = false;
+
+        function getItemId() {
+            const params = new URLSearchParams(window.location.search);
+            return params.get('id');
+        }
+
+        function loadItemDetail() {
+            const id = getItemId();
+            if (!id) {
+                document.getElementById('itemDetail').innerHTML = '<p style="color:red;">物品ID不能为空</p>';
+                return;
+            }
+
+            const userId = localStorage.getItem('userId');
+            fetch(`/api/item/get-with-apply?id=${id}&userId=${userId || ''}`)
+                .then(res => res.json())
+                .then(response => {
+                    if (response.code === 200 && response.data) {
+                        currentItem = response.data;
+                        
+                        if (currentItem.applied === 1) {
+                            userApplied = true;
+                            applyStatus = currentItem.applyStatus;
+                            appointTime = currentItem.appointTime;
+                        } else {
+                            userApplied = false;
+                            applyStatus = null;
+                            appointTime = null;
+                        }
+                        
+                        isOwner = userId && parseInt(userId) === currentItem.userId;
+                        
+                        renderItem(currentItem);
+                    } else {
+                        document.getElementById('itemDetail').innerHTML = `
+                            <h2>物品不存在</h2>
+                            <p>该物品可能已被删除或下架</p>
+                            <a href="index.html" class="btn btn-primary">返回首页</a>
+                        `;
+                    }
+                }).catch(() => {
+                    document.getElementById('itemDetail').innerHTML = `
+                        <h2>加载失败</h2>
+                        <p>网络错误，请稍后重试</p>
+                        <a href="index.html" class="btn btn-primary">返回首页</a>
+                    `;
+                });
+        }
+
+        function renderItem(item) {
+            const statusMap = { 0: '审核中', 1: '在售', 2: '已下架' };
+            const catMap = { 1: '书籍教材', 2: '电子设备', 3: '生活用品', 4: '服装鞋帽', 5: '运动器材', 6: '学习用品', 7: '其他物品' };
+
+            let buttonsHtml = '';
+            let applyStatusHtml = '';
+            let appointTimeHtml = '';
+
+            if (item.status === 1) {
+                if (userApplied) {
+                    if (applyStatus === 0) {
+                        buttonsHtml = `
+                            <button class="btn btn-secondary" onclick="goBack()">返回</button>
+                            <button class="btn btn-warning" onclick="cancelApply(${item.id})">取消申领</button>
+                        `;
+                        applyStatusHtml = `<div class="apply-status apply-pending">您的申领正在等待审核中...</div>`;
+                    } else if (applyStatus === 1) {
+                        if (appointTime) {
+                            buttonsHtml = `
+                                <button class="btn btn-success" onclick="confirmReceive(${item.id})">确认领取</button>
+                                <button class="btn btn-secondary" onclick="goBack()">返回</button>
+                            `;
+                            applyStatusHtml = `<div class="apply-status apply-approved">已预约自提，等待领取</div>`;
+                            appointTimeHtml = `<div class="apply-status" style="background:#cce5ff;color:#004085;margin-top:10px;">预约时间：${appointTime}</div>`;
+                        } else {
+                            buttonsHtml = `
+                                <button class="btn btn-success" onclick="appointItem(${item.id})">预约自提</button>
+                                <button class="btn btn-warning" onclick="cancelApply(${item.id})">取消</button>
+                                <button class="btn btn-secondary" onclick="goBack()">返回</button>
+                            `;
+                            applyStatusHtml = `<div class="apply-status apply-approved">您的申领已通过！请预约自提时间</div>`;
+                        }
+                    } else if (applyStatus === 2) {
+                        buttonsHtml = `
+                            <button class="btn btn-primary" onclick="applyItem(${item.id})">重新申领</button>
+                            <button class="btn btn-secondary" onclick="goBack()">返回</button>
+                        `;
+                        applyStatusHtml = `<div class="apply-status" style="background:#f8d7da;color:#721c24;">您的申领已被拒绝，可以重新申领</div>`;
+                    } else if (applyStatus === 3) {
+                        buttonsHtml = `
+                            <button class="btn btn-secondary" onclick="goBack()">返回</button>
+                        `;
+                        applyStatusHtml = `<div class="apply-status apply-approved">已领取</div>`;
+                    }
+                } else {
+                    buttonsHtml = `
+                        <button class="btn btn-primary" onclick="applyItem(${item.id})">免费申领</button>
+                        <button class="btn btn-secondary" onclick="goBack()">返回</button>
+                    `;
+                }
+                
+                if (isOwner && applyStatus === 1 && appointTime) {
+                    appointTimeHtml = `<div class="apply-status" style="background:#d4edda;color:#155724;margin-top:10px;">申领者预约时间：${appointTime}</div>`;
+                }
+            } else if (item.status === 0) {
+                buttonsHtml = `
+                    <button class="btn btn-secondary" onclick="goBack()">返回</button>
+                `;
+                applyStatusHtml = `<div class="apply-status apply-pending">该物品正在审核中...</div>`;
+            } else if (item.status === 2) {
+                buttonsHtml = `
+                    <button class="btn btn-secondary" onclick="goBack()">返回</button>
+                `;
+                applyStatusHtml = `<div class="apply-status" style="background:#f8d7da;color:#721c24;">该物品已下架</div>`;
+            }
+
+            document.getElementById('itemDetail').innerHTML = `
+                <h1>${escapeHtml(item.title)}</h1>
+                <span class="status status-${item.status}">${statusMap[item.status] || '未知'}</span>
+                <div class="info">
+                    <p><strong>分类：</strong>${catMap[item.categoryId] || '未分类'}</p>
+                    <p><strong>发布时间：</strong>${item.createTime || ''}</p>
+                    <p><strong>发布者：</strong>${item.username || '未知'}</p>
+                </div>
+                <hr>
+                <div class="info">
+                    <h3>物品描述</h3>
+                    <p style="white-space:pre-wrap;">${escapeHtml(item.content)}</p>
+                </div>
+                <hr>
+                <div id="actionButtons">
+                    ${buttonsHtml}
+                </div>
+                <div id="applyStatusArea">${applyStatusHtml}${appointTimeHtml}</div>
+                <div class="error-msg" id="error"></div>
+                <div class="success-msg" id="success"></div>
+            `;
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function applyItem(itemId) {
+            const userId = localStorage.getItem('userId');
+            if (!userId) {
+                alert('请先登录');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            fetch('/api/apply/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ itemId: parseInt(itemId), userId: parseInt(userId) })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.code === 200) {
+                    document.getElementById('success').textContent = '申领成功！请等待审核';
+                    document.getElementById('error').textContent = '';
+                    setTimeout(() => { loadItemDetail(); }, 1500);
+                } else {
+                    document.getElementById('error').textContent = data.message || '申领失败';
+                    document.getElementById('success').textContent = '';
+                }
+            });
+        }
+
+        function cancelApply(itemId) {
+            if (!confirm('确定要取消申领吗？')) return;
+
+            const userId = localStorage.getItem('userId');
+            fetch(`/api/apply/cancel?itemId=${itemId}&userId=${userId}`, {
+                method: 'POST'
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.code === 200) {
+                    document.getElementById('success').textContent = '已取消申领';
+                    document.getElementById('error').textContent = '';
+                    setTimeout(() => { loadItemDetail(); }, 1500);
+                } else {
+                    document.getElementById('error').textContent = data.message || '取消失败';
+                    document.getElementById('success').textContent = '';
+                }
+            });
+        }
+
+        function appointItem(itemId) {
+            const userId = localStorage.getItem('userId');
+            const time = prompt('请输入预约时间（格式：2024-01-01 10:00）');
+            if (!time) return;
+
+            fetch('/api/apply/appoint', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ itemId: parseInt(itemId), userId: parseInt(userId), appointTime: time })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.code === 200) {
+                    document.getElementById('success').textContent = '预约成功！';
+                    document.getElementById('error').textContent = '';
+                    setTimeout(() => { loadItemDetail(); }, 1500);
+                } else {
+                    document.getElementById('error').textContent = data.message || '预约失败';
+                    document.getElementById('success').textContent = '';
+                }
+            });
+        }
+
+        function confirmReceive(itemId) {
+            if (!confirm('确定已领取物品吗？')) return;
+
+            const userId = localStorage.getItem('userId');
+            fetch(`/api/apply/confirm-receive?itemId=${itemId}&userId=${userId}`, {
+                method: 'POST'
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.code === 200) {
+                    document.getElementById('success').textContent = '确认领取成功！';
+                    document.getElementById('error').textContent = '';
+                    setTimeout(() => { loadItemDetail(); }, 1500);
+                } else {
+                    document.getElementById('error').textContent = data.message || '领取失败';
+                    document.getElementById('success').textContent = '';
+                }
+            });
+        }
+
+        function goBack() {
+            window.location.href = 'index.html';
+        }
+
+        window.onload = loadItemDetail;
+
+        const titleContainer = document.getElementById('titleContainer');
+        const title3d = document.getElementById('title3d');
+        if (titleContainer && title3d) {
+            document.addEventListener('mousemove', (e) => {
+                const rect = titleContainer.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                let rotateX = (y / rect.height) * -6;
+                let rotateY = (x / rect.width) * 6;
+                rotateX = Math.max(-6, Math.min(6, rotateX));
+                rotateY = Math.max(-6, Math.min(6, rotateY));
+                title3d.style.transform = `perspective(1200px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+        }
+    </script>
+
+    <div class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="logo" style="font-size:20px;font-weight:bold;color:#ff3c35;">校园闲置物品公益流转平台</div>
+                <p class="footer-desc">让闲置物品焕发新生，传递爱心与温暖</p>
+            </div>
+            <div class="footer-links">
+                <dl>
+                    <dt>关于平台</dt>
+                    <dd><a href="#">平台介绍</a></dd>
+                    <dd><a href="#">联系我们</a></dd>
+                    <dd><a href="#">问题反馈</a></dd>
+                </dl>
+                <dl>
+                    <dt>交易保障</dt>
+                    <dd><a href="#">退换规则</a></dd>
+                    <dd><a href="#">纠纷处理</a></dd>
+                    <dd><a href="#">公益说明</a></dd>
+                </dl>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            Copyright © 2026 校园闲置物品公益流转平台 版权所有
+        </div>
+    </div>
+</body>
+</html>
