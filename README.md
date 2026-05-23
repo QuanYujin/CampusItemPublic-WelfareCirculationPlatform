@@ -3,7 +3,8 @@
 >
 > 在项目根目录下docker-compose up --build启动即可
 
-平台预览
+###### 平台预览
+
 ![输入图片说明](src/main/resources/static/images/%E9%A2%84%E8%A7%881.png)
 ![输入图片说明](src/main/resources/static/images/%E9%A2%84%E8%A7%882.png)
 ![输入图片说明](src/main/resources/static/images/%E9%A2%84%E8%A7%883.png)
@@ -73,7 +74,8 @@ campus-share/
 - **数据库**: MySQL 8.0
 - **前端**: HTML + CSS + JavaScript (原生)
 - **模板引擎**: Thymeleaf
-平台架构
+
+###### 平台架构
 ![输入图片说明](src/main/resources/static/images/%E6%9E%B6%E6%9E%841.png)
 ![输入图片说明](src/main/resources/static/images/%E6%9E%B6%E6%9E%842.png)
 ## 快速开始
