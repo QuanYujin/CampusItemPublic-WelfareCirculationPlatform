@@ -1,8 +1,14 @@
+
 > 使用时请自行在CACG\src\main\resources\models\ai_service.py填写AI的API_key等信息
 >
 > 在项目根目录下docker-compose up --build启动即可
 
-# 校园闲置物品公益流转平台 - 管理员模块
+平台预览
+![输入图片说明](src/main/resources/static/images/%E9%A2%84%E8%A7%881.png)
+![输入图片说明](src/main/resources/static/images/%E9%A2%84%E8%A7%882.png)
+![输入图片说明](src/main/resources/static/images/%E9%A2%84%E8%A7%883.png)
+
+# 校园闲置物品公益流转平台
 
 ## 项目结构
 
@@ -67,7 +73,9 @@ campus-share/
 - **数据库**: MySQL 8.0
 - **前端**: HTML + CSS + JavaScript (原生)
 - **模板引擎**: Thymeleaf
-
+平台架构
+![输入图片说明](src/main/resources/static/images/%E6%9E%B6%E6%9E%841.png)
+![输入图片说明](src/main/resources/static/images/%E6%9E%B6%E6%9E%842.png)
 ## 快速开始
 
 ### 1. 数据库配置
