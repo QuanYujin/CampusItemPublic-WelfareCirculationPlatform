@@ -1,7 +1,5 @@
 
-> 使用时请自行在CACG\src\main\resources\models\ai_service.py填写AI的API_key等信息
->
-> 在项目根目录下docker-compose up --build启动即可
+> 创作不易，顺手点个 Star 支持下吧～
 
 ###### 平台预览
 
@@ -79,6 +77,10 @@ campus-share/
 ![输入图片说明](src/main/resources/static/images/%E6%9E%B6%E6%9E%841.png)
 ![输入图片说明](src/main/resources/static/images/%E6%9E%B6%E6%9E%842.png)
 ## 快速开始
+
+> 使用时请自行在CACG\src\main\resources\models\ai_service.py填写AI的API_key等信息
+>
+> 在项目根目录下docker-compose up --build启动即可
 
 ### 1. 数据库配置
 
